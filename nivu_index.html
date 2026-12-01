@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NiVU - AI Travel Companion</title>
+
+    <style>
+        :root {
+            --blue: #287fbd;
+            --blue2: #eaf5fc;
+            --ink: #202733;
+            --muted: #77808d;
+            --line: #e8edf1;
+            --bg: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+            color: var(--ink);
+            background: var(--bg);
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 265px;
+            background: #fafbfd;
+            border-right: 1px solid var(--line);
+            padding: 25px 18px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: .4px;
+            color: var(--blue);
+            margin: 4px 8px 34px;
+            text-decoration: none;
+        }
+
+        .brand span {
+            color: #273746;
+        }
+
+        .side-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 12px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: #4c5662;
+            text-align: left;
+            margin: 3px 0;
+        }
+
+        .side-button:hover {
+            background: #edf3f7;
+        }
+
+        .side-button .ico {
+            width: 21px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .role-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--blue2);
+            color: var(--blue);
+            margin-top: 6px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid var(--line);
+            padding: 20px 8px 5px;
+        }
+
+        .sidebar-bottom h3 {
+            font-size: 16px;
+            margin: 0 0 7px;
+        }
+
+        .sidebar-bottom p {
+            font-size: 13px;
+            line-height: 1.55;
+            color: var(--muted);
+        }
+
+        .main {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            min-width: 0;
+            min-height: 100vh;
+            padding: 28px 35px 20px;
+        }
+
+        .topbar {
+            position: absolute;
+            right: 30px;
+            top: 22px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .language-select {
+            border: 1px solid #d8e0e7;
+            background: #fff;
+            border-radius: 22px;
+            padding: 9px 12px;
+            color: #364454;
+            max-width: 235px;
+            cursor: pointer;
+        }
+
+        .login-btn,
+        .outline-btn {
+            border: 1px solid #d8e0e7;
+            background: white;
+            border-radius: 24px;
+            padding: 9px 19px;
+            color: #364454;
+        }
+
+        .welcome {
+            margin: auto auto 25px;
+            text-align: center;
+        }
+
+        .welcome h1 {
+            font-size: 36px;
+            font-weight: 500;
+            margin: 0 0 18px;
+        }
+
+        .welcome h1 span {
+            color: var(--blue);
+            font-weight: 750;
+        }
+
+        .bot {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 12px;
+            border-radius: 30px;
+            background: linear-gradient(145deg, #e7f5ff, #c6e6fa);
+            display: grid;
+            place-items: center;
+            color: #2785c2;
+            font-size: 52px;
+            box-shadow: 0 12px 35px #2d83bd1a;
+        }
+
+        .version {
+            font-size: 12px;
+            color: #9aa4af;
+        }
+
+        .welcome h2 {
+            font-size: 22px;
+            font-weight: 500;
+            margin: 20px 0;
+        }
+
+        .chat {
+            width: min(850px, 100%);
+            flex: 1;
+            overflow: auto;
+            padding: 45px 5px 25px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin: 22px 0;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: min(78%, 680px);
+            padding: 14px 17px;
+            border-radius: 17px;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .user .bubble {
+            background: #eaf4fb;
+            border: 1px solid #dcecf7;
+            border-bottom-right-radius: 5px;
+            white-space: pre-wrap;
+        }
+
+        .assistant .bubble {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-bottom-left-radius: 5px;
+        }
+
+        .bubble code {
+            background: #f2f5f8;
+            padding: 2px 5px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            flex: 0 0 32px;
+            border-radius: 11px;
+            background: var(--blue2);
+            color: var(--blue);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .details-link {
+            display: inline-block;
+            color: var(--blue);
+            font-weight: 650;
+            margin: 2px 0;
+            text-decoration: none;
+        }
+
+        .details-link:hover {
+            text-decoration: underline;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin: 7px 0 0 43px;
+        }
+
+        .actions button {
+            border: 0;
+            background: none;
+            color: #89939e;
+            padding: 3px;
+            font-size: 16px;
+        }
+
+        .input-area {
+            width: min(850px, 100%);
+            margin-top: auto;
+        }
+
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 9px;
+            margin: 10px 0 17px;
+        }
+
+        .suggestions button {
+            border: 1px solid #e0e7ed;
+            background: white;
+            border-radius: 22px;
+            padding: 9px 14px;
+            color: #536170;
+            font-size: 13px;
+        }
+
+        .suggestions button:hover {
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .composer {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border: 1px solid #dce3e9;
+            border-radius: 18px;
+            padding: 9px 10px 9px 17px;
+            box-shadow: 0 8px 28px #26394a0c;
+        }
+
+        .composer input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            padding: 9px 0;
+            font-size: 15px;
+        }
+
+        .icon-btn,
+        .send-btn,
+        .talk-btn {
+            border: 0;
+            border-radius: 12px;
+            height: 42px;
+            min-width: 42px;
+            display: grid;
+            place-items: center;
+        }
+
+        .icon-btn {
+            background: #f1f5f8;
+            color: #4f6170;
+        }
+
+        .icon-btn.active {
+            background: #ffe8e8;
+            color: #c63838;
+        }
+
+        .talk-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 15px;
+            background: #eaf5fc;
+            color: #287fbd;
+            font-weight: 650;
+        }
+
+        .send-btn {
+            background: var(--blue);
+            color: white;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .status {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            min-height: 20px;
+            padding: 8px;
+        }
+
+        .disclaimer {
+            text-align: center;
+            color: #a1aab3;
+            font-size: 11px;
+            margin: 6px 0 0;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: #10182070;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .modal-card {
+            width: min(380px, 100%);
+            background: white;
+            border-radius: 18px;
+            padding: 27px;
+            box-shadow: 0 20px 70px #0002;
+        }
+
+        .chat-modal-card {
+            width: min(520px, 100%);
+        }
+
+        .admin-modal-card {
+            width: min(760px, 100%);
+            max-height: 86vh;
+            overflow-y: auto;
+        }
+
+        .modal-card h2 {
+            margin: 0 0 16px;
+        }
+
+        .modal-card input,
+        .modal-card select,
+        .modal-card textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #dce3e9;
+            border-radius: 9px;
+            margin: 6px 0;
+            background: #fff;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .stat-box {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            background: #fafbfd;
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 20px;
+            color: var(--blue);
+        }
+
+        .admin-section {
+            border-top: 1px solid var(--line);
+            padding-top: 14px;
+            margin-top: 14px;
+        }
+
+        .admin-two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .log-item {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            background: #fafbfd;
+        }
+
+        .chat-list {
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .chat-list-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+            text-align: left;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fafbfd;
+            color: var(--ink);
+        }
+
+        .chat-list-item:hover {
+            border-color: var(--blue);
+            background: var(--blue2);
+        }
+
+        .chat-list-item small {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .primary {
+            width: 100%;
+            border: 0;
+            border-radius: 9px;
+            background: var(--blue);
+            color: white;
+            padding: 11px;
+            margin-top: 8px;
+        }
+
+        .cancel {
+            width: 100%;
+            border: 0;
+            background: transparent;
+            padding: 11px;
+            color: #6b7580;
+            margin-top: 6px;
+        }
+
+        .event-page {
+            width: min(950px, 100%);
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        .event-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .event-card {
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 26px;
+        }
+
+        .event-card h1 {
+            margin-top: 0;
+        }
+
+        .event-meta {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            color: #66717d;
+            margin: 16px 0;
+        }
+
+        .event-desc {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .back {
+            color: var(--blue);
+            text-decoration: none;
+        }
+
+        .loading {
+            margin: auto;
+            color: var(--muted);
+        }
+
+        @media(max-width:760px) {
+            .sidebar {
+                width: 68px;
+                padding: 18px 9px;
+            }
+
+            .brand {
+                font-size: 0;
+                margin: 5px 7px 30px;
+            }
+
+            .brand:first-letter {
+                font-size: 23px;
+            }
+
+            .side-button {
+                justify-content: center;
+                padding: 13px 4px;
+                font-size: 0;
+            }
+
+            .side-button .ico {
+                font-size: 19px;
+            }
+
+            .sidebar-bottom {
+                padding: 12px 0;
+            }
+
+            .sidebar-bottom h3,
+            .sidebar-bottom p,
+            .sidebar-bottom button,
+            .sidebar-bottom small,
+            .sidebar-bottom b,
+            .sidebar-bottom span.role-badge {
+                display: none;
+            }
+
+            .main {
+                padding: 75px 15px 15px;
+            }
+
+            .topbar {
+                top: 12px;
+                right: 12px;
+                gap: 6px;
+            }
+
+            .language-select {
+                max-width: 145px;
+                font-size: 12px;
+                padding: 8px;
+            }
+
+            .welcome h1 {
+                font-size: 29px;
+            }
+
+            .bubble {
+                max-width: 88%;
+            }
+
+            .suggestions {
+                gap: 6px;
+            }
+
+            .suggestions button {
+                font-size: 12px;
+                padding: 8px 10px;
+            }
+
+            .talk-btn {
+                font-size: 0;
+                min-width: 42px;
+                padding: 0;
+                justify-content: center;
+            }
+
+            .talk-btn span {
+                display: none;
+            }
+
+            .admin-grid,
+            .admin-two-col {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const API = "";
+
+        const LANGUAGES = [
+            ["en-US", "English (US)"],
+            ["en-GB", "English (UK)"],
+            ["hi-IN", "हिन्दी (Hindi)"],
+            ["te-IN", "తెలుగు (Telugu)"],
+            ["es-419", "Español (Latinoamérica)"],
+            ["es-ES", "Español (España)"],
+            ["fr-FR", "Français (France)"],
+            ["fr-CA", "Français (Canada)"],
+            ["it-IT", "Italiano"],
+            ["pt-BR", "Português (Brasil)"],
+            ["pt-PT", "Português (Portugal)"],
+            ["nl-NL", "Nederlands"]
+        ];
+
+        let currentLanguage = localStorage.getItem("nivu_language") || "en-US";
+        let currentUser = null;
+        try {
+            currentUser = JSON.parse(localStorage.getItem("nivu_user") || "null");
+        } catch {
+            currentUser = null;
+        }
+
+        let selectedTenantScope = localStorage.getItem("nivu_tenant_scope") || "all";
+        let availableTenants = [
+            { id: "nivu_demo", name: "NiVU India Travel Demo" },
+            { id: "telangana_tourism", name: "Telangana Tourism Board" },
+            { id: "nivu_global", name: "NiVU Platform Global" }
+        ];
+
+        let savedChats = [];
+        try {
+            savedChats = JSON.parse(localStorage.getItem("nivu_chats") || "[]");
+            if (!Array.isArray(savedChats)) savedChats = [];
+        } catch {
+            savedChats = [];
+        }
+
+        let currentChatId = null;
+        let messages = [];
+        let entitiesCache = [];
+        let busy = false;
+
+        const pathname = window.location.pathname;
+        const eventMatch = pathname.match(/\/events\/([^/]+)\/?$/);
+        const entityMatch = pathname.match(/\/entities\/([^/]+)\/?$/);
+        const pageEventId = eventMatch ? decodeURIComponent(eventMatch[1]) : null;
+        const pageEntitySlug = entityMatch ? decodeURIComponent(entityMatch[1]) : null;
+
+        let recording = false;
+        let micStream = null;
+        let audioContext = null;
+        let micSource = null;
+        let processor = null;
+        let silentGain = null;
+        let sttSocket = null;
+        let ttsSocket = null;
+        let audioPlayer = null;
+        let audioParts = [];
+        let latestTranscript = "";
+        let finalTranscript = "";
+        let speechDetected = false;
+        let lastSpeechAt = 0;
+
+        const UI_TEXT = {
+            "en-US": {
+                search: "Search chats",
+                newChat: "New chat",
+                history: "History",
+                login: "Login",
+                welcome: "Hi, I am",
+                ask: "Ask me anything!",
+                placeholder: "What's in your mind?",
+                ready: "Ready when you are.",
+                thinking: "NiVU is thinking...",
+                back: "← Back to NiVU"
+            },
+            "en-GB": {
+                search: "Search chats",
+                newChat: "New chat",
+                history: "History",
+                login: "Log in",
+                welcome: "Hi, I am",
+                ask: "Ask me anything!",
+                placeholder: "What's on your mind?",
+                ready: "Ready when you are.",
+                thinking: "NiVU is thinking...",
+                back: "← Back to NiVU"
+            },
+            "es-419": {
+                search: "Buscar chats",
+                newChat: "Nuevo chat",
+                history: "Historial",
+                login: "Iniciar sesión",
+                welcome: "Hola, soy",
+                ask: "¡Pregúntame lo que quieras!",
+                placeholder: "¿Qué tienes en mente?",
+                ready: "Estoy listo para ayudarte.",
+                thinking: "NiVU está pensando...",
+                back: "← Volver a NiVU"
+            },
+            "es-ES": {
+                search: "Buscar chats",
+                newChat: "Nuevo chat",
+                history: "Historial",
+                login: "Iniciar sesión",
+                welcome: "Hola, soy",
+                ask: "¡Pregúntame lo que quieras!",
+                placeholder: "¿Qué tienes en mente?",
+                ready: "Estoy listo para ayudarte.",
+                thinking: "NiVU está pensando...",
+                back: "← Volver a NiVU"
+            },
+            "fr-FR": {
+                search: "Rechercher des chats",
+                newChat: "Nouveau chat",
+                history: "Historique",
+                login: "Connexion",
+                welcome: "Bonjour, je suis",
+                ask: "Posez-moi vos questions !",
+                placeholder: "Que souhaitez-vous savoir ?",
+                ready: "Je suis prêt.",
+                thinking: "NiVU réfléchit...",
+                back: "← Retour à NiVU"
+            },
+            "fr-CA": {
+                search: "Rechercher des chats",
+                newChat: "Nouveau chat",
+                history: "Historique",
+                login: "Connexion",
+                welcome: "Bonjour, je suis",
+                ask: "Posez-moi vos questions !",
+                placeholder: "Qu'avez-vous en tête ?",
+                ready: "Je suis prêt.",
+                thinking: "NiVU réfléchit...",
+                back: "← Retour à NiVU"
+            },
+            "it-IT": {
+                search: "Cerca chat",
+                newChat: "Nuova chat",
+                history: "Cronologia",
+                login: "Accedi",
+                welcome: "Ciao, sono",
+                ask: "Chiedimi qualsiasi cosa!",
+                placeholder: "A cosa stai pensando?",
+                ready: "Sono pronto.",
+                thinking: "NiVU sta pensando...",
+                back: "← Torna a NiVU"
+            },
+            "pt-BR": {
+                search: "Pesquisar conversas",
+                newChat: "Nova conversa",
+                history: "Histórico",
+                login: "Entrar",
+                welcome: "Olá, eu sou",
+                ask: "Pergunte qualquer coisa!",
+                placeholder: "O que você tem em mente?",
+                ready: "Pronto quando quiser.",
+                thinking: "NiVU está pensando...",
+                back: "← Voltar ao NiVU"
+            },
+            "pt-PT": {
+                search: "Pesquisar conversas",
+                newChat: "Nova conversa",
+                history: "Histórico",
+                login: "Iniciar sessão",
+                welcome: "Olá, eu sou",
+                ask: "Pergunte o que quiser!",
+                placeholder: "O que tem em mente?",
+                ready: "Estou pronto.",
+                thinking: "NiVU está a pensar...",
+                back: "← Voltar ao NiVU"
+            },
+            "nl-NL": {
+                search: "Chats zoeken",
+                newChat: "Nieuwe chat",
+                history: "Geschiedenis",
+                login: "Inloggen",
+                welcome: "Hallo, ik ben",
+                ask: "Vraag me alles!",
+                placeholder: "Wat wil je weten?",
+                ready: "Ik sta voor je klaar.",
+                thinking: "NiVU denkt na...",
+                back: "← Terug naar NiVU"
+            },
+            "hi-IN": {
+                search: "चैट खोजें",
+                newChat: "नई चैट",
+                history: "इतिहास",
+                login: "लॉग इन",
+                welcome: "नमस्ते, मैं हूँ",
+                ask: "मुझसे कुछ भी पूछें!",
+                placeholder: "आप क्या जानना चाहते हैं?",
+                ready: "मैं आपकी मदद के लिए तैयार हूँ।",
+                thinking: "NiVU सोच रहा है...",
+                back: "← NiVU पर वापस जाएँ"
+            },
+            "te-IN": {
+                search: "చాట్‌లను వెతకండి",
+                newChat: "కొత్త చాట్",
+                history: "చరిత్ర",
+                login: "లాగిన్",
+                welcome: "హాయ్, నేను",
+                ask: "ఏదైనా అడగండి!",
+                placeholder: "మీరు ఏమి తెలుసుకోవాలనుకుంటున్నారు?",
+                ready: "నేను సిద్ధంగా ఉన్నాను.",
+                thinking: "NiVU ఆలోచిస్తోంది...",
+                back: "← NiVUకి తిరిగి వెళ్ళండి"
+            }
+        };
+
+        function ui(key) {
+            return (UI_TEXT[currentLanguage] || UI_TEXT["en-US"])[key] || UI_TEXT["en-US"][key] || key;
+        }
+
+        function changeLanguage(language) {
+            currentLanguage = language;
+            localStorage.setItem("nivu_language", language);
+            renderShell();
+            showStatus("Language changed to " + (LANGUAGES.find(item => item[0] === language)?.[1] || language));
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[ch]));
+        }
+
+        function escapeRegExp(value) {
+            return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        }
+
+        function isSuperAdmin() {
+            return currentUser?.role === "super_admin";
+        }
+
+        function isStaffRole() {
+            return currentUser?.role === "admin" || currentUser?.role === "super_admin";
+        }
+
+        function getActiveTenant() {
+            if (isSuperAdmin()) {
+                return selectedTenantScope || "all";
+            }
+            return currentUser?.tenant_id || "nivu_demo";
+        }
+
+        function renderShell() {
+            if (pageEventId) return renderEventPage();
+            if (pageEntitySlug) return renderEntityPage();
+
+            const staffButton = isStaffRole() ? `
+                <button class="side-button" onclick="openRoleConsole()">
+                    <span class="ico">⚙</span>
+                    ${isSuperAdmin() ? "Super Admin Console" : "Admin Console"}
+                </button>
+            ` : "";
+
+            $("app").innerHTML = `
+                <div class="app">
+                    <aside class="sidebar">
+                        <div class="brand">✦ <span>NiVU</span></div>
+
+                        <button class="side-button" onclick="openChatSearch()">
+                            <span class="ico">⌕</span>
+                            ${ui("search")}
+                        </button>
+
+                        <button class="side-button" onclick="newChat()">
+                            <span class="ico">＋</span>
+                            ${ui("newChat")}
+                        </button>
+
+                        <button class="side-button" onclick="openChatHistory()">
+                            <span class="ico">◷</span>
+                            ${ui("history")}
+                        </button>
+
+                        ${staffButton}
+
+                        <div class="sidebar-bottom" id="accountArea"></div>
+                    </aside>
+
+                    <main class="main">
+                        <div class="topbar">
+                            <select class="language-select" id="languageSelect" aria-label="Select language"
+                                onchange="changeLanguage(this.value)">
+                                ${LANGUAGES.map(item => `
+                                    <option value="${item[0]}" ${item[0] === currentLanguage ? "selected" : ""}>
+                                        ${item[1]}
+                                    </option>
+                                `).join("")}
+                            </select>
+
+                            <button class="login-btn" id="loginButton" onclick="openLogin()">
+                                ${ui("login")}
+                            </button>
+                        </div>
+
+                        <section class="welcome" id="welcome">
+                            <h1>${ui("welcome")} <span>NiVU</span></h1>
+                            <div class="bot">✦</div>
+                            <div class="version">Ver 1.2</div>
+                            <h2>${ui("ask")}</h2>
+                        </section>
+
+                        <section class="chat" id="chat" style="display:none"></section>
+
+                        <section class="input-area">
+                            <div class="suggestions" id="suggestions">
+                                <button onclick="sendMessage('What\\'s happening today?')">What's happening today?</button>
+                                <button onclick="sendMessage('Trending places around?')">Trending places around?</button>
+                                <button onclick="sendMessage('Make an itinerary for me')">Make Itinerary for me</button>
+                                <button onclick="sendMessage('About NiVU')">About NiVU</button>
+                                <button onclick="sendMessage('Surprise me!')">Surprise Me!</button>
+                            </div>
+
+                            <div class="composer">
+                                <input id="question" placeholder="${escapeHtml(ui("placeholder"))}" autocomplete="off">
+                                <button class="icon-btn" id="micButton" title="Start speaking" onclick="handleTalkButton()">🎙</button>
+                                <button class="talk-btn" id="talkButton" onclick="handleTalkButton()">◖ <span>Talk</span></button>
+                                <button class="send-btn" id="sendButton" onclick="sendMessage()">➤</button>
+                            </div>
+
+                            <div class="status" id="status">${ui("ready")}</div>
+                            <div class="disclaimer">NiVU is AI and can make mistakes — please verify important details.</div>
+                        </section>
+                    </main>
+                </div>
+            `;
+
+            $("question").addEventListener("keydown", e => {
+                if (e.key === "Enter") sendMessage();
+            });
+
+            updateAccount();
+            renderMessages();
+        }
+
+        function saveCurrentChat() {
+            if (!messages.length) return;
+
+            if (!currentChatId) {
+                currentChatId = "chat_" + Date.now();
+            }
+
+            const firstUserMessage = messages.find(m => m.role === "user");
+            const chat = {
+                id: currentChatId,
+                title: (firstUserMessage?.text || "New chat").slice(0, 70),
+                messages,
+                updatedAt: new Date().toISOString()
+            };
+
+            savedChats = savedChats.filter(item => item.id !== currentChatId);
+            savedChats.unshift(chat);
+            savedChats = savedChats.slice(0, 50);
+
+            localStorage.setItem("nivu_chats", JSON.stringify(savedChats));
+        }
+
+        function openSavedChat(chatId) {
+            const chat = savedChats.find(item => item.id === chatId);
+            if (!chat) return;
+
+            saveCurrentChat();
+            currentChatId = chat.id;
+            messages = Array.isArray(chat.messages)
+                ? chat.messages.map(m => ({ role: m.role, text: String(m.text || "") }))
+                : [];
+
+            closeChatDialog();
+            renderShell();
+            showStatus("Chat history opened.");
+        }
+
+        function openChatHistory() {
+            saveCurrentChat();
+            const rows = savedChats.map(chat => `
+                <button class="chat-list-item" onclick="openSavedChat('${escapeHtml(chat.id)}')">
+                    <strong>${escapeHtml(chat.title || "New chat")}</strong>
+                    <small>${new Date(chat.updatedAt).toLocaleString()}</small>
+                </button>
+            `).join("");
+
+            showChatDialog("Chat history", `<div class="chat-list">${rows || "<p>No saved chats yet.</p>"}</div>`);
+        }
+
+        function openChatSearch() {
+            saveCurrentChat();
+            showChatDialog("Search chats", `
+                <input class="modal-search" id="chatSearchInput" placeholder="Search your conversations..."
+                    oninput="filterSavedChats(this.value)">
+                <div class="chat-list" id="chatSearchResults"></div>
+            `);
+            filterSavedChats("");
+            $("chatSearchInput")?.focus();
+        }
+
+        function filterSavedChats(query) {
+            const target = $("chatSearchResults");
+            if (!target) return;
+
+            const term = String(query || "").toLowerCase().trim();
+            const matches = savedChats.filter(chat =>
+                [chat.title, ...(chat.messages || []).map(m => m.text)].join(" ").toLowerCase().includes(term)
+            );
+
+            target.innerHTML = matches.map(chat => `
+                <button class="chat-list-item" onclick="openSavedChat('${escapeHtml(chat.id)}')">
+                    <strong>${escapeHtml(chat.title || "New chat")}</strong>
+                    <small>${new Date(chat.updatedAt).toLocaleString()}</small>
+                </button>
+            `).join("") || "<p>No matching chats found.</p>";
+        }
+
+        function showChatDialog(title, content) {
+            closeChatDialog();
+            const modal = document.createElement("div");
+            modal.className = "modal";
+            modal.id = "chatDialog";
+            modal.innerHTML = `
+                <div class="modal-card chat-modal-card">
+                    <h2>${escapeHtml(title)}</h2>
+                    ${content}
+                    <button class="cancel" onclick="closeChatDialog()">Close</button>
+                </div>
+            `;
+            modal.addEventListener("click", event => {
+                if (event.target === modal) closeChatDialog();
+            });
+            document.body.appendChild(modal);
+        }
+
+        function closeChatDialog() {
+            $("chatDialog")?.remove();
+        }
+
+        function updateAccount() {
+            const area = $("accountArea");
+            if (!area) return;
+
+            if (currentUser) {
+                area.innerHTML = `
+                    <b>${escapeHtml(currentUser.full_name || currentUser.username)}</b>
+                    <div><span class="role-badge">${escapeHtml(currentUser.role)}</span></div>
+                    <small style="display:block;color:#77808d;margin:7px 0">
+                        Tenant: ${escapeHtml(getActiveTenant())}
+                    </small>
+                    <button class="outline-btn" onclick="logout()">Log out</button>
+                `;
+                $("loginButton").textContent = currentUser.username;
+            } else {
+                area.innerHTML = `
+                    <h3>Make NiVU Yours!</h3>
+                    <p>Log in to explore with NiVU.</p>
+                    <button class="outline-btn" onclick="openLogin()">Login</button>
+                `;
+                $("loginButton").textContent = ui("login");
+            }
+        }
+
+        async function openRoleConsole() {
+            if (!isStaffRole()) return;
+            closeRoleConsole();
+
+            const modal = document.createElement("div");
+            modal.className = "modal";
+            modal.id = "roleConsoleModal";
+            modal.innerHTML = `
+                <div class="modal-card admin-modal-card">
+                    <h2>${isSuperAdmin() ? "Super Admin Console" : "Admin Console"}</h2>
+                    <div id="roleConsoleBody" class="loading">Loading workspace data...</div>
+                    <button class="cancel" onclick="closeRoleConsole()">Close</button>
+                </div>
+            `;
+            modal.addEventListener("click", e => {
+                if (e.target === modal) closeRoleConsole();
+            });
+            document.body.appendChild(modal);
+
+            try {
+                const data = await apiRequest("/admin/overview");
+                const isSuper = isSuperAdmin();
+                if (Array.isArray(data.tenants) && data.tenants.length) {
+                    availableTenants = data.tenants;
+                }
+
+                const tenantCreator = isSuper ? `
+                    <div class="admin-section">
+                        <h3>Create Tenant & User (Super Admin)</h3>
+                        <div class="admin-two-col">
+                            <form onsubmit="submitNewTenant(event)">
+                                <input id="newTenantId" placeholder="Tenant ID (e.g. kerala_tourism)" required>
+                                <input id="newTenantName" placeholder="Tenant Name" required>
+                                <input id="newTenantRegion" placeholder="Region (e.g. Kerala)" value="India">
+                                <button class="primary" type="submit">Add Tenant</button>
+                            </form>
+
+                            <form onsubmit="submitNewUser(event)">
+                                <input id="newUserName" placeholder="Username" required>
+                                <input id="newUserPass" type="password" placeholder="Password" required>
+                                <select id="newUserRole">
+                                    <option value="client">client</option>
+                                    <option value="admin">admin</option>
+                                    <option value="super_admin">super_admin</option>
+                                </select>
+                                <input id="newUserTenant" placeholder="Tenant ID" value="nivu_demo" required>
+                                <button class="primary" type="submit">Create User</button>
+                            </form>
+                        </div>
+                    </div>
+                ` : "";
+
+                const logsHtml = (data.recent_chats || []).slice(0, 8).map(log => `
+                    <div class="log-item">
+                        <strong>${escapeHtml(log.username || "guest")}</strong>
+                        <small style="color:#77808d">[${escapeHtml(log.tenant_id || "")}]</small>
+                        <div><strong>Q:</strong> ${escapeHtml(log.query || "")}</div>
+                    </div>
+                `).join("") || "<p>No recent chat logs.</p>";
+
+                $("roleConsoleBody").innerHTML = `
+                    <div class="admin-grid">
+                        <div class="stat-box"><strong>${data.entities_count ?? 0}</strong><span>Travel Places</span></div>
+                        <div class="stat-box"><strong>${data.events_count ?? 0}</strong><span>Events</span></div>
+                        <div class="stat-box"><strong>${(data.recent_chats || []).length}</strong><span>Recent Chats</span></div>
+                    </div>
+
+                    <button class="outline-btn" onclick="triggerReindex()">Rebuild RAG Vector Index</button>
+
+                    <div class="admin-section admin-two-col">
+                        <div>
+                            <h3>Add Travel Place</h3>
+                            <form onsubmit="submitNewEntity(event)">
+                                <input id="entName" placeholder="Place Name" required>
+                                <input id="entCity" placeholder="City (e.g. Hyderabad)" required>
+                                <input id="entCategory" placeholder="Category (attraction, cafe, hotel)" value="attraction">
+                                ${isSuper ? `<input id="entTenant" placeholder="Tenant ID" value="nivu_demo">` : ""}
+                                <textarea id="entDesc" rows="2" placeholder="Short description"></textarea>
+                                <button class="primary" type="submit">Save Place</button>
+                            </form>
+                        </div>
+
+                        <div>
+                            <h3>Add Event</h3>
+                            <form onsubmit="submitNewEvent(event)">
+                                <input id="evtName" placeholder="Event Name" required>
+                                <input id="evtCity" placeholder="City (e.g. Hyderabad)" required>
+                                <input id="evtDate" placeholder="Date (e.g. 2026-12-15)">
+                                <input id="evtVenue" placeholder="Venue">
+                                ${isSuper ? `<input id="evtTenant" placeholder="Tenant ID" value="nivu_demo">` : ""}
+                                <textarea id="evtDesc" rows="2" placeholder="Event description"></textarea>
+                                <button class="primary" type="submit">Save Event</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    ${tenantCreator}
+
+                    <div class="admin-section">
+                        <h3>Recent Chat Activity (${escapeHtml(data.scope_tenant || "")})</h3>
+                        ${logsHtml}
+                    </div>
+                `;
+            } catch (err) {
+                $("roleConsoleBody").textContent = "Could not load console: " + err.message;
+            }
+        }
+
+        function closeRoleConsole() {
+            $("roleConsoleModal")?.remove();
+        }
+
+        async function triggerReindex() {
+            try {
+                const res = await apiRequest("/admin/reindex", { method: "POST", body: JSON.stringify({}) });
+                showStatus(`RAG re-indexed (${res.indexed_chunks ?? 0} chunks).`);
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function submitNewEntity(e) {
+            e.preventDefault();
+            try {
+                await apiRequest("/admin/entities", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        name: $("entName").value,
+                        city: $("entCity").value,
+                        category: $("entCategory").value || "attraction",
+                        tenant_id: $("entTenant")?.value || currentUser.tenant_id,
+                        description: $("entDesc").value
+                    })
+                });
+                await loadEntities();
+                showStatus("Travel place added & RAG synced.");
+                openRoleConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function submitNewEvent(e) {
+            e.preventDefault();
+            try {
+                await apiRequest("/admin/events", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        event_name: $("evtName").value,
+                        city: $("evtCity").value,
+                        start_date: $("evtDate").value,
+                        venue: $("evtVenue").value,
+                        tenant_id: $("evtTenant")?.value || currentUser.tenant_id,
+                        description: $("evtDesc").value
+                    })
+                });
+                showStatus("Event added & RAG synced.");
+                openRoleConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function submitNewTenant(e) {
+            e.preventDefault();
+            try {
+                await apiRequest("/admin/tenants", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        id: $("newTenantId").value,
+                        name: $("newTenantName").value,
+                        region: $("newTenantRegion").value || "India"
+                    })
+                });
+                showStatus("Tenant created.");
+                openRoleConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function submitNewUser(e) {
+            e.preventDefault();
+            try {
+                await apiRequest("/admin/users", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        username: $("newUserName").value,
+                        password: $("newUserPass").value,
+                        role: $("newUserRole").value,
+                        tenant_id: $("newUserTenant").value
+                    })
+                });
+                showStatus("User created.");
+                openRoleConsole();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        function showStatus(text) {
+            const status = $("status");
+            if (status) status.textContent = text;
+        }
+
+        async function loadEntities() {
+            try {
+                const data = await apiRequest(
+                    "/entities?tenant_id=" + encodeURIComponent(getActiveTenant())
+                );
+                entitiesCache = Array.isArray(data.entities) ? data.entities : [];
+            } catch (error) {
+                console.warn("Could not load travel entities for See Details links:", error);
+                entitiesCache = [];
+            }
+        }
+
+        function formatInlineMarkdown(text) {
+            let s = escapeHtml(text);
+
+            s = s.replace(
+                /\[See Details:\s*(\/events\/[^\]\s]+)\]/g,
+                (_, path) =>
+                    `<a class="details-link" target="_blank" rel="noopener" href="/nivu${escapeHtml(path)}">See Details ↗</a>`
+            );
+
+            const sortedEntities = [...entitiesCache].sort((a, b) =>
+                String((b.name || b.entity_name || "")).length -
+                String((a.name || a.entity_name || "")).length
+            );
+
+            for (const entity of sortedEntities) {
+                const entityName = entity.name || entity.entity_name || entity.title || entity.place_name;
+                const slug = entity.slug || entity.entity_slug;
+                if (!entityName || !slug) continue;
+
+                const pattern = new RegExp(
+                    `(?:\\*\\*)?(${escapeRegExp(escapeHtml(entityName))})(?:\\*\\*)?\\s*\\[See Details\\]`,
+                    "gi"
+                );
+                const link = `<a class="details-link" target="_blank" rel="noopener" href="/nivu/entities/${encodeURIComponent(slug)}">See Details ↗</a>`;
+                s = s.replace(pattern, `<strong>${escapeHtml(entityName)}</strong> ${link}`);
+            }
+
+            s = s.replace(
+                /\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)/g,
+                (_, label, href) =>
+                    `<a class="details-link" href="${escapeHtml(href)}" target="_blank" rel="noopener">${label}</a>`
+            );
+
+            s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+            s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+            s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1<em>$2</em>");
+
+            return s;
+        }
+
+        function formatAnswer(text) {
+            let raw = String(text ?? "");
+
+            raw = raw.replace(
+                /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+                (_, href, label) =>
+                    `[${String(label).replace(/<[^>]*>/g, "").trim() || "Open link"}](${href})`
+            );
+
+            raw = raw
+                .replace(/<br\s*\/?>/gi, "\n")
+                .replace(/<\/(p|div|li|h[1-6])\s*>/gi, "\n")
+                .replace(/<[^>]*>/g, "")
+                .replace(/&nbsp;/gi, " ")
+                .replace(/&amp;/gi, "&")
+                .replace(/&lt;/gi, "<")
+                .replace(/&gt;/gi, ">")
+                .replace(/&quot;/gi, '"')
+                .replace(/&#39;/gi, "'")
+                .replace(/\[?See Details\s*↗?\]?\s*\((\/[^)\s]+)\)/gi, "[See Details ↗]($1)");
+
+            const lines = raw.split("\n");
+            const out = [];
+            let listType = null;
+
+            const closeList = () => {
+                if (listType) {
+                    out.push(listType === "ol" ? "</ol>" : "</ul>");
+                    listType = null;
+                }
+            };
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+
+                const headingMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+                if (headingMatch) {
+                    closeList();
+                    const level = Math.min(headingMatch[1].length + 1, 5);
+                    const size = level === 2 ? 18 : level === 3 ? 16 : 15;
+                    out.push(`<h${level} style="margin:14px 0 6px;font-size:${size}px;">${formatInlineMarkdown(headingMatch[2])}</h${level}>`);
+                    continue;
+                }
+
+                const bulletMatch = line.match(/^(\s*)[*-]\s+(.*)$/);
+                if (bulletMatch) {
+                    if (listType !== "ul") {
+                        closeList();
+                        out.push(`<ul style="margin:6px 0 10px;padding-left:20px;">`);
+                        listType = "ul";
+                    }
+                    const indentLevel = Math.floor(bulletMatch[1].length / 2);
+                    const padStyle = indentLevel > 0 ? ` style="margin-left:${indentLevel * 14}px;"` : "";
+                    out.push(`<li${padStyle}>${formatInlineMarkdown(bulletMatch[2])}</li>`);
+                    continue;
+                }
+
+                const orderedMatch = line.match(/^(\s*)\d+\.\s+(.*)$/);
+                if (orderedMatch) {
+                    if (listType !== "ol") {
+                        closeList();
+                        out.push(`<ol style="margin:6px 0 10px;padding-left:22px;">`);
+                        listType = "ol";
+                    }
+                    out.push(`<li>${formatInlineMarkdown(orderedMatch[2])}</li>`);
+                    continue;
+                }
+
+                closeList();
+                if (trimmed === "") {
+                    out.push("<br>");
+                } else {
+                    out.push(formatInlineMarkdown(line) + "<br>");
+                }
+            }
+
+            closeList();
+            return out.join("").replace(/(<br>)+$/g, "");
+        }
+
+        function renderMessages() {
+            const chat = $("chat");
+            if (!chat) return;
+
+            const hasMessages = messages.length > 0;
+            $("welcome").style.display = hasMessages ? "none" : "block";
+            chat.style.display = hasMessages ? "block" : "none";
+            $("suggestions").style.display = hasMessages ? "none" : "flex";
+
+            chat.innerHTML = messages.map((m, index) => {
+                const isUser = m.role === "user";
+                return `
+                    <div class="message ${isUser ? "user" : "assistant"}">
+                        ${isUser ? "" : '<div class="avatar">✦</div>'}
+                        <div>
+                            <div class="bubble">${isUser ? escapeHtml(m.text) : formatAnswer(m.text)}</div>
+                            ${isUser ? "" : `
+                                <div class="actions">
+                                    <button title="Copy" onclick="copyMessage(${index})">▢</button>
+                                    <button title="Play answer" onclick="speakExisting(${index})">🔊</button>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function appendMessage(role, text) {
+            messages.push({ role, text: String(text || "") });
+            saveCurrentChat();
+            renderMessages();
+        }
+
+        function copyMessage(index) {
+            navigator.clipboard.writeText(messages[index].text);
+            showStatus("Answer copied.");
+        }
+
+        async function apiRequest(path, options = {}) {
+            const extraHeaders = currentUser?.username
+                ? { "X-Username": currentUser.username }
+                : {};
+
+            const response = await fetch(API + path, {
+                ...options,
+                headers: {
+                    ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+                    ...extraHeaders,
+                    ...(options.headers || {})
+                }
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(data.detail || data.message || `Request failed (${response.status})`);
+            }
+            return data;
+        }
+
+        async function sendMessage(text) {
+            const input = $("question");
+            const question = (text ?? input.value).trim();
+            if (!question || busy) return;
+
+            appendMessage("user", question);
+            input.value = "";
+            busy = true;
+            $("sendButton").disabled = true;
+            showStatus(ui("thinking"));
+
+            try {
+                const data = await apiRequest("/chat", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        query: question,
+                        username: currentUser?.username || null,
+                        tenant_id: getActiveTenant(),
+                        language: currentLanguage
+                    })
+                });
+
+                const answer = data.answer || data.response || "I couldn't generate an answer.";
+                await loadEntities();
+                appendMessage("assistant", answer);
+                showStatus("Answer ready.");
+            } catch (error) {
+                appendMessage("assistant", "Sorry, I couldn't process that request. " + error.message);
+                showStatus("Request failed.");
+            } finally {
+                busy = false;
+                $("sendButton").disabled = false;
+            }
+        }
+
+        function openLogin() {
+            closeLogin();
+            const modal = document.createElement("div");
+            modal.className = "modal";
+            modal.id = "loginModal";
+
+            modal.innerHTML = `
+                <form class="modal-card" onsubmit="login(event)">
+                    <h2>${currentUser ? "Switch Account" : "Welcome to NiVU"}</h2>
+
+                    <input id="loginUsername" placeholder="Username" value="${escapeHtml(currentUser?.username || "client")}" required>
+                    <input id="loginPassword" type="password" placeholder="Password" value="1234" required>
+
+                    <button class="primary" type="submit">
+                        ${currentUser ? "Switch & Login" : "Login"}
+                    </button>
+
+                    ${currentUser ? `
+                        <button type="button" class="cancel" style="color:#c63838;" onclick="logout()">
+                            Sign out of ${escapeHtml(currentUser.username)}
+                        </button>
+                    ` : ""}
+
+                    <button type="button" class="cancel" onclick="closeLogin()">Cancel</button>
+
+                    <small style="color:#89939e;display:block;margin-top:8px;">
+                        Demo accounts: superadmin, admin, client (password: 1234)
+                    </small>
+                </form>
+            `;
+
+            modal.addEventListener("click", e => {
+                if (e.target === modal) closeLogin();
+            });
+            document.body.appendChild(modal);
+        }
+
+        function closeLogin() {
+            $("loginModal")?.remove();
+        }
+
+        async function login(event) {
+            event.preventDefault();
+            try {
+                saveCurrentChat();
+                stopPlayback();
+
+                const data = await apiRequest("/auth/login", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        username: $("loginUsername").value,
+                        password: $("loginPassword").value
+                    })
+                });
+
+                currentUser = data.user;
+                localStorage.setItem("nivu_user", JSON.stringify(currentUser));
+
+                if (currentUser.role === "super_admin") {
+                    selectedTenantScope = "all";
+                } else {
+                    selectedTenantScope = currentUser.tenant_id || "nivu_demo";
+                }
+                localStorage.setItem("nivu_tenant_scope", selectedTenantScope);
+
+                messages = [];
+                currentChatId = null;
+
+                closeLogin();
+                closeRoleConsole();
+                await loadEntities();
+                renderShell();
+                showStatus(`Signed in as ${currentUser.username} (${currentUser.role}).`);
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        function logout() {
+            saveCurrentChat();
+            stopPlayback();
+
+            currentUser = null;
+            selectedTenantScope = "nivu_demo";
+            entitiesCache = [];
+            messages = [];
+            currentChatId = null;
+
+            localStorage.removeItem("nivu_user");
+            localStorage.setItem("nivu_tenant_scope", selectedTenantScope);
+            closeLogin();
+            closeRoleConsole();
+            renderShell();
+            showStatus("Logged out.");
+        }
+
+        function newChat() {
+            saveCurrentChat();
+            messages = [];
+            currentChatId = null;
+            renderMessages();
+            showStatus("New chat started.");
+        }
+
+        async function createTicket(service) {
+            return apiRequest(`/api/ticket/${service}`, {
+                method: "POST",
+                body: JSON.stringify({})
+            });
+        }
+
+        function pcm16(samples) {
+            const out = new Int16Array(samples.length);
+            for (let i = 0; i < samples.length; i++) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                out[i] = s < 0 ? s * 32768 : s * 32767;
+            }
+            return out;
+        }
+
+        function resample16k(samples, inputRate) {
+            if (inputRate === 16000) return pcm16(samples);
+            const ratio = inputRate / 16000;
+            const length = Math.floor(samples.length / ratio);
+            const output = new Int16Array(length);
+            for (let i = 0; i < length; i++) {
+                const start = Math.floor(i * ratio);
+                const end = Math.min(samples.length, Math.floor((i + 1) * ratio));
+                let sum = 0, count = 0;
+                for (let j = start; j < end; j++) {
+                    sum += samples[j];
+                    count++;
+                }
+                const s = Math.max(-1, Math.min(1, count ? sum / count : 0));
+                output[i] = s < 0 ? s * 32768 : s * 32767;
+            }
+            return output;
+        }
+
+        async function startVoice() {
+            if (recording || busy) return;
+            stopPlayback();
+
+            latestTranscript = "";
+            finalTranscript = "";
+            speechDetected = false;
+            lastSpeechAt = 0;
+
+            try {
+                showStatus("Requesting secure speech ticket...");
+                const ticketInfo = await createTicket("stt");
+
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    }
+                });
+
+                micStream = stream;
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === "suspended") await audioContext.resume();
+
+                micSource = audioContext.createMediaStreamSource(stream);
+                processor = audioContext.createScriptProcessor(4096, 1, 1);
+                silentGain = audioContext.createGain();
+                silentGain.gain.value = 0;
+
+                micSource.connect(processor);
+                processor.connect(silentGain);
+                silentGain.connect(audioContext.destination);
+
+                const url = new URL(ticketInfo.url);
+                url.searchParams.set("ticket", ticketInfo.ticket);
+
+                sttSocket = new WebSocket(url.toString());
+                sttSocket.binaryType = "arraybuffer";
+
+                sttSocket.onopen = () => {
+                    sttSocket.send(JSON.stringify({
+                        type: "start",
+                        language: "auto",
+                        sample_rate: 16000,
+                        chunk_ms: 320
+                    }));
+                };
+
+                sttSocket.onmessage = async event => {
+                    if (typeof event.data !== "string") return;
+                    let msg;
+                    try { msg = JSON.parse(event.data); } catch { return; }
+
+                    if (msg.type === "ready") {
+                        recording = true;
+                        $("micButton").classList.add("active");
+                        $("talkButton").innerHTML = "■ <span>Stop</span>";
+                        showStatus("Listening... speak naturally, then press Stop.");
+                    } else if (msg.type === "partial" || msg.type === "final") {
+                        const text = (msg.text || msg.delta || "").trim();
+                        if (text) {
+                            latestTranscript = text;
+                            if (msg.type === "final") finalTranscript = text;
+                            showStatus((msg.type === "final" ? "Recognized: " : "Hearing: ") + text);
+                        }
+                    } else if (msg.type === "error") {
+                        await stopRecordingCleanup();
+                        showStatus("Speech recognition error: " + (msg.error?.message || msg.message || "Unknown error"));
+                    }
+                };
+
+                sttSocket.onerror = () => {
+                    showStatus("Speech connection failed. Check AudicLabs access.");
+                };
+
+                sttSocket.onclose = () => {
+                    if (recording) stopRecordingCleanup();
+                };
+
+                processor.onaudioprocess = event => {
+                    if (!recording || !sttSocket || sttSocket.readyState !== WebSocket.OPEN) return;
+                    const samples = event.inputBuffer.getChannelData(0);
+                    let energy = 0;
+                    for (let i = 0; i < samples.length; i++) energy += samples[i] * samples[i];
+                    const rms = Math.sqrt(energy / Math.max(1, samples.length));
+                    const now = Date.now();
+                    if (rms >= 0.018) {
+                        speechDetected = true;
+                        lastSpeechAt = now;
+                    }
+                    const pcm = resample16k(samples, audioContext.sampleRate);
+                    if (pcm.length) sttSocket.send(pcm.buffer);
+                };
+            } catch (error) {
+                await stopRecordingCleanup();
+                showStatus("Could not start voice: " + error.message);
+            }
+        }
+
+        async function stopVoice() {
+            if (!recording && !sttSocket) return;
+            recording = false;
+            showStatus("Finalizing your speech...");
+
+            try {
+                if (sttSocket && sttSocket.readyState === WebSocket.OPEN) {
+                    sttSocket.send(JSON.stringify({ type: "stop" }));
+                    await new Promise(resolve => setTimeout(resolve, 1200));
+                }
+            } catch { }
+
+            const transcript = (finalTranscript || latestTranscript).trim();
+            await stopRecordingCleanup();
+
+            if (!transcript) {
+                showStatus("No speech was recognized. Please try again.");
+                return;
+            }
+
+            appendMessage("user", transcript);
+            await askAndSpeak(transcript);
+        }
+
+        async function stopRecordingCleanup() {
+            recording = false;
+            $("micButton")?.classList.remove("active");
+            if ($("talkButton")) $("talkButton").innerHTML = "◖ <span>Talk</span>";
+
+            if (processor) {
+                processor.onaudioprocess = null;
+                try { processor.disconnect(); } catch { }
+                processor = null;
+            }
+            if (micSource) {
+                try { micSource.disconnect(); } catch { }
+                micSource = null;
+            }
+            if (silentGain) {
+                try { silentGain.disconnect(); } catch { }
+                silentGain = null;
+            }
+            if (micStream) {
+                micStream.getTracks().forEach(track => track.stop());
+                micStream = null;
+            }
+            if (audioContext) {
+                const ctx = audioContext;
+                audioContext = null;
+                try { await ctx.close(); } catch { }
+            }
+            if (sttSocket) {
+                const ws = sttSocket;
+                sttSocket = null;
+                ws.onmessage = null;
+                ws.onclose = null;
+                try { ws.close(); } catch { }
+            }
+        }
+
+        async function askAndSpeak(question) {
+            busy = true;
+            $("sendButton").disabled = true;
+            try {
+                showStatus("NiVU is finding an answer...");
+                const data = await apiRequest("/chat", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        query: question,
+                        username: currentUser?.username || null,
+                        tenant_id: getActiveTenant(),
+                        language: currentLanguage
+                    })
+                });
+
+                const answer = data.answer || data.response || "I couldn't generate an answer.";
+                await loadEntities();
+                appendMessage("assistant", answer);
+                showStatus("Generating spoken answer...");
+                await speakAnswer(answer);
+            } catch (error) {
+                appendMessage("assistant", "Sorry, I couldn't process that request. " + error.message);
+                showStatus("Voice request failed.");
+            } finally {
+                busy = false;
+                $("sendButton").disabled = false;
+            }
+        }
+
+        async function speakAnswer(text) {
+            try {
+                const ticketInfo = await createTicket("tts");
+                const url = new URL(ticketInfo.url);
+                url.searchParams.set("ticket", ticketInfo.ticket);
+
+                const socket = new WebSocket(url.toString());
+                socket.binaryType = "arraybuffer";
+                ttsSocket = socket;
+                audioParts = [];
+
+                await new Promise((resolve, reject) => {
+                    socket.onopen = () => {
+                        socket.send(JSON.stringify({
+                            model: "audic-tts-1",
+                            input: text.slice(0, 5000),
+                            voice: "voice_saikiran_en_in",
+                            speed: 1.0
+                        }));
+                    };
+
+                    socket.onmessage = event => {
+                        if (typeof event.data !== "string") {
+                            audioParts.push(event.data);
+                            return;
+                        }
+                        let msg;
+                        try { msg = JSON.parse(event.data); } catch { return; }
+
+                        if (msg.type === "error") {
+                            reject(new Error(msg.error?.message || msg.message || "TTS failed"));
+                        }
+                        if (msg.type === "done") resolve();
+                        if (msg.type === "start") showStatus("Receiving spoken answer...");
+                    };
+
+                    socket.onerror = () => reject(new Error("TTS connection failed"));
+                    socket.onclose = () => resolve();
+                });
+
+                try { socket.close(); } catch { }
+                if (!audioParts.length) throw new Error("No audio was returned.");
+
+                const blob = new Blob(audioParts, { type: "audio/mpeg" });
+                const audioUrl = URL.createObjectURL(blob);
+                audioPlayer = new Audio(audioUrl);
+
+                audioPlayer.onended = () => {
+                    URL.revokeObjectURL(audioUrl);
+                    audioPlayer = null;
+                    showStatus("Ready.");
+                };
+
+                await audioPlayer.play();
+            } catch (error) {
+                showStatus("Text answer is ready. Audio could not play: " + error.message);
+            }
+        }
+
+        function stopPlayback() {
+            if (audioPlayer) {
+                audioPlayer.pause();
+                audioPlayer = null;
+            }
+            if (ttsSocket) {
+                try { ttsSocket.close(); } catch { }
+                ttsSocket = null;
+            }
+        }
+
+        function speakExisting(index) {
+            const message = messages[index];
+            if (message?.role === "assistant") speakAnswer(message.text);
+        }
+
+        async function renderEventPage() {
+            $("app").innerHTML = `
+                <div class="event-page">
+                    <div class="event-head">
+                        <a class="brand" href="/nivu">✦ <span>NiVU</span></a>
+                        <a class="back" href="/nivu">${ui("back")}</a>
+                    </div>
+                    <div id="eventContent" class="loading">Loading event details...</div>
+                </div>
+            `;
+
+            try {
+                const data = await apiRequest("/events/" + encodeURIComponent(pageEventId));
+                const event = data.event || data;
+                $("eventContent").className = "event-card";
+                $("eventContent").innerHTML = `
+                    <h1>${escapeHtml(event.event_name || event.name || "Event details")}</h1>
+                    <div class="event-meta">
+                        <span>📍 ${escapeHtml(event.address || [event.venue, event.city].filter(Boolean).join(", ") || "Location not available")}</span>
+                        <span>📅 ${escapeHtml(event.start_date || event.date || "Date not available")}</span>
+                        <span>🎟 ${escapeHtml(event.ticket_price || event.price || "Price not available")}</span>
+                    </div>
+                    <hr style="border:0;border-top:1px solid #e8edf1;margin:22px 0">
+                    <h3>About this event</h3>
+                    <p class="event-desc">${escapeHtml(event.description || "No description available.")}</p>
+                    ${event.highlights ? `<h3>Highlights</h3><p class="event-desc">${escapeHtml(event.highlights)}</p>` : ""}
+                    ${event.booking_url ? `<p><a class="back" target="_blank" rel="noopener" href="${escapeHtml(event.booking_url)}">Book tickets ↗</a></p>` : ""}
+                `;
+            } catch (error) {
+                $("eventContent").textContent = "Could not load this event: " + error.message;
+            }
+        }
+
+        async function renderEntityPage() {
+            $("app").innerHTML = `
+                <div class="event-page">
+                    <div class="event-head">
+                        <a class="brand" href="/nivu">✦ <span>NiVU</span></a>
+                        <a class="back" href="/nivu">${ui("back")}</a>
+                    </div>
+                    <div id="eventContent" class="loading">Loading place details...</div>
+                </div>
+            `;
+
+            try {
+                const data = await apiRequest(
+                    "/entities/" + encodeURIComponent(pageEntitySlug) +
+                    "?tenant_id=" + encodeURIComponent(getActiveTenant())
+                );
+                const entity = data.entity || data;
+                const title = entity.name || entity.entity_name || entity.title || entity.place_name || "Place details";
+                const address = entity.address || [entity.neighborhood, entity.city, entity.state].filter(Boolean).join(", ") || "Location not available";
+                const description = entity.description || entity.about || entity.summary || "No description available.";
+
+                const excluded = new Set([
+                    "id", "tenant_id", "slug", "entity_slug", "name", "entity_name",
+                    "title", "place_name", "address", "area", "city", "state",
+                    "neighborhood", "description", "about", "summary"
+                ]);
+
+                const extraFields = Object.entries(entity)
+                    .filter(([key, value]) => !excluded.has(key) && value !== null && value !== "" && typeof value !== "object")
+                    .map(([key, value]) => `
+                        <div class="event-meta">
+                            <strong>${escapeHtml(key.replace(/_/g, " "))}:</strong>
+                            ${escapeHtml(value)}
+                        </div>
+                    `).join("");
+
+                $("eventContent").className = "event-card";
+                $("eventContent").innerHTML = `
+                    <h1>${escapeHtml(title)}</h1>
+                    <div class="event-meta"><span>📍 ${escapeHtml(address)}</span></div>
+                    <hr style="border:0;border-top:1px solid #e8edf1;margin:22px 0">
+                    <h3>About this place</h3>
+                    <p class="event-desc">${escapeHtml(description)}</p>
+                    ${entity.highlights ? `<h3>Highlights</h3><p class="event-desc">${escapeHtml(entity.highlights)}</p>` : ""}
+                    ${entity.practical_info ? `<h3>Practical information</h3><p class="event-desc">${escapeHtml(entity.practical_info)}</p>` : ""}
+                    ${extraFields}
+                `;
+            } catch (error) {
+                $("eventContent").textContent = "Could not load place details: " + error.message;
+            }
+        }
+
+        function handleTalkButton() {
+            if (recording) stopVoice();
+            else startVoice();
+        }
+
+        renderShell();
+        window.addEventListener("beforeunload", saveCurrentChat);
+    </script>
+</body>
+
+</html>
