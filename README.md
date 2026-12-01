@@ -65,7 +65,6 @@ pip install -r requirements.txt
 
 ```env
 GROQ_API_KEY=your_groq_api_key
-GOOGLE_API_KEY=your_google_api_key
 AUDICLABS_API_KEY=your_audiclabs_api_key
 ```
 
